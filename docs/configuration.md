@@ -354,6 +354,22 @@ The following table describes the options to configure the Docling Serve RQ engi
 | `DOCLING_SERVE_ENG_RQ_REDIS_GATE_STATUS_POLL_WAIT_TIMEOUT` | `5.0` | Same as `DOCLING_SERVE_ENG_RQ_REDIS_GATE_WAIT_TIMEOUT`, for the status polling requests. |
 | `DOCLING_SERVE_ENG_RQ_ZOMBIE_REAPER_INTERVAL` | `300.0` | Seconds between two runs of the cleanup that drops finished tasks from the in-memory task tracking of a docling-serve process. |
 | `DOCLING_SERVE_ENG_RQ_ZOMBIE_REAPER_MAX_AGE` | `3600.0` | Seconds after which a finished task is dropped from the in-memory task tracking by that cleanup. |
+| `DOCLING_SERVE_ENG_RQ_STORAGE_BACKEND` | `redis` | Storage backend for uploaded document bytes in the queue record. `redis` embeds the base64-encoded file in the RQ job payload (legacy behaviour); `s3` stages the upload in an S3-compatible bucket and queues a lightweight reference instead, keeping Redis payload sizes small. When set to `s3`, the staging bucket settings below are required, on the API instances **and** the RQ workers. |
+| `DOCLING_SERVE_ENG_RQ_STAGING_S3_ENDPOINT` | (empty) | S3 service endpoint of the staging bucket, without protocol (e.g. `s3.eu-de.cloud-object-storage.appdomain.cloud`). Leave empty to resolve the default AWS S3 endpoint. |
+| `DOCLING_SERVE_ENG_RQ_STAGING_S3_REGION` | (empty) | AWS region of the staging bucket, e.g. `us-east-2`. Required for correctly signed requests against real AWS S3 buckets outside the default region. |
+| `DOCLING_SERVE_ENG_RQ_STAGING_S3_VERIFY_SSL` | `true` | Use SSL/TLS for the S3 API of the staging bucket. |
+| `DOCLING_SERVE_ENG_RQ_STAGING_S3_BUCKET` | (required for `s3`) | Name of the S3 bucket used to stage uploaded documents. |
+| `DOCLING_SERVE_ENG_RQ_STAGING_S3_KEY_PREFIX` | `docling-staging/` | Prefix for staged object keys. Staged files are written to `{key_prefix}/{task_id}/{index}/{filename}`. |
+| `DOCLING_SERVE_ENG_RQ_STAGING_S3_ACCESS_KEY` | (empty) | S3 access key for the staging bucket. Provide together with the secret key, or leave both empty to use ambient credentials (AWS environment variables, IAM role, ...). Credentials are never embedded in the queue records. |
+| `DOCLING_SERVE_ENG_RQ_STAGING_S3_SECRET_KEY` | (empty) | S3 secret key for the staging bucket. Must be provided together with the access key. |
+| `DOCLING_SERVE_ENG_RQ_STAGING_S3_MAX_AGE_HOURS` | `36.0` | Maximum number of hours an uploaded document may sit queued without being processed. Tasks exceeding this age are marked failed, their RQ job is deleted and their staged files are removed instead of being retried indefinitely. |
+| `DOCLING_SERVE_ENG_RQ_STAGING_S3_TTL_HOURS` | `48.0` | Hours after which staged data expires: task metadata in Redis gets this TTL, and an orphan sweep deletes staged files of unknown tasks that have been idle at least this long (e.g. after an API crash between upload and enqueue). |
+
+**S3 staging backend notes:**
+
+- With `DOCLING_SERVE_ENG_RQ_STORAGE_BACKEND=s3`, files uploaded to the API are staged in the staging bucket and each queue record only references the staged object; the worker downloads the file into its scratch directory, converts it, and deletes the staged object when the task ends — on success and on failure.
+- Staged files are deleted by the worker after each task; tasks that are never processed within `DOCLING_SERVE_ENG_RQ_STAGING_S3_MAX_AGE_HOURS` are failed and cleaned up by the staging reaper running in the API process, which also removes staged files left behind by crashed instances.
+- The bucket must be writable by the API instances (uploads) and readable/deletable by the RQ workers (downloads, cleanup).
 
 **Scaling Recommendations for RQ Engine:**
 

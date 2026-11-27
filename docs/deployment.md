@@ -275,6 +275,33 @@ Notes:
 - The database is selected with `?db=N` since the URL path carries the master
   name.
 - Use the exact same URL on the API instances and the `rq-worker` processes.
+#### S3 staging backend for uploaded files
+
+By default the RQ engine stores the full content of uploaded files inside the
+Redis queue record. For large documents this inflates Redis memory usage
+significantly. Setting `DOCLING_SERVE_ENG_RQ_STORAGE_BACKEND=s3` on the API
+instances **and** the RQ workers instead stages uploads in an S3-compatible
+bucket and queues only a lightweight reference:
+
+```sh
+DOCLING_SERVE_ENG_KIND=rq \
+DOCLING_SERVE_ENG_RQ_REDIS_URL=redis://localhost:6379/0 \
+DOCLING_SERVE_ENG_RQ_STORAGE_BACKEND=s3 \
+DOCLING_SERVE_ENG_RQ_STAGING_S3_ENDPOINT=s3.eu-de.cloud-object-storage.appdomain.cloud \
+DOCLING_SERVE_ENG_RQ_STAGING_S3_BUCKET=my-staging-bucket \
+DOCLING_SERVE_ENG_RQ_STAGING_S3_ACCESS_KEY=... \
+DOCLING_SERVE_ENG_RQ_STAGING_S3_SECRET_KEY=... \
+docling-serve rq-worker
+```
+
+The worker downloads the staged file, converts it, and deletes the staged
+object when the task ends — on success and on failure. Tasks that stay queued
+longer than `DOCLING_SERVE_ENG_RQ_STAGING_S3_MAX_AGE_HOURS` (default 36h) are
+failed and cleaned up instead of being retried indefinitely, and an orphan
+sweep removes staged files of unknown tasks after
+`DOCLING_SERVE_ENG_RQ_STAGING_S3_TTL_HOURS` (default 48h). See the
+[configuration reference](./configuration.md#rq-engine) for all staging
+options.
 
 ### Secure deployment with `oauth-proxy`
 
