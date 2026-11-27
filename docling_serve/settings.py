@@ -220,6 +220,26 @@ class DoclingServeSettings(BaseSettings):
     eng_rq_redis_gate_status_poll_wait_timeout: float = 5.0
     eng_rq_zombie_reaper_interval: float = 300.0
     eng_rq_zombie_reaper_max_age: float = 3600.0
+    # RQ engine — staging storage backend for uploaded document bytes.
+    # "redis" embeds the base64-encoded file in the queue record (legacy);
+    # "s3" stages uploads in an S3-compatible bucket and queues a reference.
+    eng_rq_storage_backend: Literal["redis", "s3"] = "redis"
+    # Staging bucket configuration (required when eng_rq_storage_backend=s3).
+    # Empty endpoint resolves via the default AWS S3 endpoint; leaving
+    # access/secret keys empty uses the ambient boto3 credential chain
+    # (AWS_* env vars, IAM role, ...).
+    eng_rq_staging_s3_endpoint: str = ""
+    eng_rq_staging_s3_region: str = ""
+    eng_rq_staging_s3_verify_ssl: bool = True
+    eng_rq_staging_s3_bucket: str = ""
+    eng_rq_staging_s3_key_prefix: str = "docling-staging/"
+    eng_rq_staging_s3_access_key: str = ""
+    eng_rq_staging_s3_secret_key: str = ""
+    # Tasks queued longer than this are failed and their staged files removed
+    # instead of being processed (or retried) indefinitely.
+    eng_rq_staging_s3_max_age_hours: float = 36.0
+    # TTL applied to task metadata; also drives the orphaned-staging sweep.
+    eng_rq_staging_s3_ttl_hours: float = 48.0
     # Fair Ray engine
     # Redis Configuration
     eng_ray_redis_url: str = ""
@@ -551,6 +571,21 @@ class DoclingServeSettings(BaseSettings):
         if self.eng_kind == AsyncEngine.RQ:
             if not self.eng_rq_redis_url:
                 raise ValueError("RQ Redis url is required when using the RQ engine.")
+            if self.eng_rq_storage_backend == "s3":
+                if not self.eng_rq_staging_s3_bucket:
+                    raise ValueError(
+                        "RQ S3 staging backend requires "
+                        "DOCLING_SERVE_ENG_RQ_STAGING_S3_BUCKET."
+                    )
+                if bool(self.eng_rq_staging_s3_access_key) != bool(
+                    self.eng_rq_staging_s3_secret_key
+                ):
+                    raise ValueError(
+                        "DOCLING_SERVE_ENG_RQ_STAGING_S3_ACCESS_KEY and "
+                        "DOCLING_SERVE_ENG_RQ_STAGING_S3_SECRET_KEY must be "
+                        "provided together (or both left empty to use ambient "
+                        "credentials)."
+                    )
 
         if self.eng_kind == AsyncEngine.RAY:
             if not self.eng_ray_redis_url:

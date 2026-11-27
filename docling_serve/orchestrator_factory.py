@@ -151,6 +151,20 @@ def _build_presigned_config():
     )
 
 
+def _build_rq_staging_coords():
+    from docling_jobkit.connectors.staging import S3StagingCoordinates
+
+    return S3StagingCoordinates(
+        endpoint=docling_serve_settings.eng_rq_staging_s3_endpoint,
+        region=docling_serve_settings.eng_rq_staging_s3_region or None,
+        verify_ssl=docling_serve_settings.eng_rq_staging_s3_verify_ssl,
+        access_key=docling_serve_settings.eng_rq_staging_s3_access_key or None,
+        secret_key=docling_serve_settings.eng_rq_staging_s3_secret_key or None,
+        bucket=docling_serve_settings.eng_rq_staging_s3_bucket,
+        key_prefix=docling_serve_settings.eng_rq_staging_s3_key_prefix,
+    )
+
+
 def _build_rq_config():
     from docling_jobkit.orchestrators.rq.orchestrator import RQOrchestratorConfig
 
@@ -185,6 +199,14 @@ def _build_rq_config():
         result_removal_delay=docling_serve_settings.result_removal_delay,
         presigned_config=_build_presigned_config(),
         allow_external_plugins=docling_serve_settings.allow_external_plugins,
+        storage_backend=docling_serve_settings.eng_rq_storage_backend,
+        staging_s3_coords=(
+            _build_rq_staging_coords()
+            if docling_serve_settings.eng_rq_storage_backend == "s3"
+            else None
+        ),
+        staging_max_age_hours=(docling_serve_settings.eng_rq_staging_s3_max_age_hours),
+        staging_ttl_hours=docling_serve_settings.eng_rq_staging_s3_ttl_hours,
     )
 
 
