@@ -443,6 +443,20 @@ class DoclingServeSettings(BaseSettings):
     default_pipeline: str = "standard"
     allowed_pipelines: Optional[list[str]] = None
 
+    # Media (video) transcription control — enforced server-side by
+    # docling-jobkit's converter manager; the convert API has no media/ASR
+    # fields, so requests can neither see nor override these.
+    # Transcription backend: video_asr_api_url (remote OpenAI-compatible
+    # /audio/transcriptions endpoint, takes precedence) or video_asr_preset
+    # (inline preset from docling.datamodel.asr_model_specs, e.g.
+    # whisper_turbo / whisper_large).
+    video_enable_diarization: bool = False
+    video_speaker_labels: bool = True
+    video_asr_api_url: Optional[str] = None
+    video_asr_api_key: Optional[str] = None
+    video_asr_api_model: Optional[str] = None
+    video_asr_preset: str = "whisper_turbo"
+
     @classmethod
     def settings_customise_sources(
         cls,

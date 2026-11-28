@@ -86,6 +86,13 @@ def _build_cm_config():
         default_chunking_preset=docling_serve_settings.default_chunking_preset,
         allowed_chunking_presets=docling_serve_settings.allowed_chunking_presets,
         custom_chunking_presets=docling_serve_settings.custom_chunking_presets,
+        # Media (video) transcription control
+        video_enable_diarization=docling_serve_settings.video_enable_diarization,
+        video_speaker_labels=docling_serve_settings.video_speaker_labels,
+        video_asr_api_url=docling_serve_settings.video_asr_api_url,
+        video_asr_api_key=docling_serve_settings.video_asr_api_key,
+        video_asr_api_model=docling_serve_settings.video_asr_api_model,
+        video_asr_preset=docling_serve_settings.video_asr_preset,
     )
 
 
