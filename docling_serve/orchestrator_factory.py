@@ -96,6 +96,14 @@ def _build_cm_config():
         video_generate_frame_images=docling_serve_settings.video_generate_frame_images,
         video_frame_sampling_mode=docling_serve_settings.video_frame_sampling_mode,
         video_max_sampled_frames=docling_serve_settings.video_max_sampled_frames,
+        video_picture_description_enabled=docling_serve_settings.video_picture_description_enabled,
+        video_picture_description_preset=docling_serve_settings.video_picture_description_preset,
+        video_picture_description_api_url=docling_serve_settings.video_picture_description_api_url,
+        video_picture_description_api_key=docling_serve_settings.video_picture_description_api_key,
+        video_picture_description_api_model=docling_serve_settings.video_picture_description_api_model,
+        video_picture_description_prompt=docling_serve_settings.video_picture_description_prompt,
+        video_picture_description_concurrency=docling_serve_settings.video_picture_description_concurrency,
+        video_cuts_per_minute=docling_serve_settings.video_cuts_per_minute,
         video_asr_preset=docling_serve_settings.video_asr_preset,
     )
 
