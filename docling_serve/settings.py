@@ -438,6 +438,14 @@ class DoclingServeSettings(BaseSettings):
     video_asr_api_compress: bool = True
     video_generate_frame_images: bool = True
     video_frame_sampling_mode: str = "fixed_interval"
+    video_picture_description_enabled: bool = False
+    video_picture_description_preset: str = "smolvlm"
+    video_picture_description_api_url: Optional[str] = None
+    video_picture_description_api_key: Optional[str] = None
+    video_picture_description_api_model: Optional[str] = None
+    video_picture_description_prompt: Optional[str] = None
+    video_picture_description_concurrency: int = 4
+    video_cuts_per_minute: Optional[float] = None
     video_max_sampled_frames: int = 200
     video_asr_preset: str = "whisper_turbo"
 
