@@ -92,6 +92,7 @@ def _build_cm_config():
         video_asr_api_url=docling_serve_settings.video_asr_api_url,
         video_asr_api_key=docling_serve_settings.video_asr_api_key,
         video_asr_api_model=docling_serve_settings.video_asr_api_model,
+        video_asr_api_compress=docling_serve_settings.video_asr_api_compress,
         video_asr_preset=docling_serve_settings.video_asr_preset,
     )
 
