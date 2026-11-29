@@ -508,6 +508,9 @@ def rq_worker() -> Any:
         video_asr_api_key=docling_serve_settings.video_asr_api_key,
         video_asr_api_model=docling_serve_settings.video_asr_api_model,
         video_asr_api_compress=docling_serve_settings.video_asr_api_compress,
+        video_generate_frame_images=docling_serve_settings.video_generate_frame_images,
+        video_frame_sampling_mode=docling_serve_settings.video_frame_sampling_mode,
+        video_max_sampled_frames=docling_serve_settings.video_max_sampled_frames,
         video_asr_preset=docling_serve_settings.video_asr_preset,
     )
 
