@@ -104,6 +104,7 @@ def _build_cm_config():
         video_picture_description_prompt=docling_serve_settings.video_picture_description_prompt,
         video_picture_description_concurrency=docling_serve_settings.video_picture_description_concurrency,
         video_cuts_per_minute=docling_serve_settings.video_cuts_per_minute,
+        video_timestamps=docling_serve_settings.video_timestamps,
         video_asr_preset=docling_serve_settings.video_asr_preset,
     )
 
