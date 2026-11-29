@@ -498,6 +498,29 @@ def rq_worker() -> Any:
         default_chunking_preset=docling_serve_settings.default_chunking_preset,
         allowed_chunking_presets=docling_serve_settings.allowed_chunking_presets,
         custom_chunking_presets=docling_serve_settings.custom_chunking_presets,
+        # Media (video) transcription control — must mirror
+        # orchestrator_factory._build_cm_config(); this rq_worker path builds
+        # its own config and the RQ workers are where conversion (and the
+        # video format options) actually run.
+        video_enable_diarization=docling_serve_settings.video_enable_diarization,
+        video_speaker_labels=docling_serve_settings.video_speaker_labels,
+        video_asr_api_url=docling_serve_settings.video_asr_api_url,
+        video_asr_api_key=docling_serve_settings.video_asr_api_key,
+        video_asr_api_model=docling_serve_settings.video_asr_api_model,
+        video_asr_api_compress=docling_serve_settings.video_asr_api_compress,
+        video_generate_frame_images=docling_serve_settings.video_generate_frame_images,
+        video_frame_sampling_mode=docling_serve_settings.video_frame_sampling_mode,
+        video_max_sampled_frames=docling_serve_settings.video_max_sampled_frames,
+        video_picture_description_enabled=docling_serve_settings.video_picture_description_enabled,
+        video_picture_description_preset=docling_serve_settings.video_picture_description_preset,
+        video_picture_description_api_url=docling_serve_settings.video_picture_description_api_url,
+        video_picture_description_api_key=docling_serve_settings.video_picture_description_api_key,
+        video_picture_description_api_model=docling_serve_settings.video_picture_description_api_model,
+        video_picture_description_prompt=docling_serve_settings.video_picture_description_prompt,
+        video_picture_description_concurrency=docling_serve_settings.video_picture_description_concurrency,
+        video_cuts_per_minute=docling_serve_settings.video_cuts_per_minute,
+        video_timestamps=docling_serve_settings.video_timestamps,
+        video_asr_preset=docling_serve_settings.video_asr_preset,
     )
 
     # Create worker with instrumentation
