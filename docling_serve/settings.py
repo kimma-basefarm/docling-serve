@@ -456,6 +456,9 @@ class DoclingServeSettings(BaseSettings):
     video_asr_api_key: Optional[str] = None
     video_asr_api_model: Optional[str] = None
     video_asr_api_compress: bool = True
+    video_generate_frame_images: bool = True
+    video_frame_sampling_mode: str = "fixed_interval"
+    video_max_sampled_frames: int = 200
     video_asr_preset: str = "whisper_turbo"
 
     @classmethod
