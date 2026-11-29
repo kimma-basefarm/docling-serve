@@ -445,6 +445,7 @@ class DoclingServeSettings(BaseSettings):
     video_picture_description_api_model: Optional[str] = None
     video_picture_description_prompt: Optional[str] = None
     video_picture_description_concurrency: int = 4
+    video_timestamps: str = "none"
     video_cuts_per_minute: Optional[float] = None
     video_max_sampled_frames: int = 200
     video_asr_preset: str = "whisper_turbo"
